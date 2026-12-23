@@ -81,6 +81,8 @@ class SymfonyConfigurationSet implements ConfigurationSetInterface
 
     protected function resolvePath(string $path): string|false
     {
-        return realpath($path);
+        $resolvedPath = realpath($path);
+
+        return $resolvedPath === false ? false : str_replace(DIRECTORY_SEPARATOR, '/', $resolvedPath);
     }
 }
