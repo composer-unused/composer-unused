@@ -93,6 +93,38 @@ final class SymfonyConfigurationSetTest extends TestCase
         $this->assertEmpty($additionalFiles);
     }
 
+    public function testApplyAddsFilesFromNativePaths(): void
+    {
+        $projectRoot = sys_get_temp_dir() . '/composer-unused-' . uniqid();
+        mkdir($projectRoot . '/config/packages', 0777, true);
+        mkdir($projectRoot . '/bin');
+        file_put_contents($projectRoot . '/config/services.php', '<?php');
+        file_put_contents($projectRoot . '/config/packages/framework.php', '<?php');
+        file_put_contents($projectRoot . '/bin/console', '<?php');
+
+        try {
+            $configurationSet = new SymfonyConfigurationSet('my/project', $projectRoot . '/./');
+            $configuration = $configurationSet->apply(new Configuration());
+            $resolvedRoot = realpath($projectRoot);
+            $this->assertIsString($resolvedRoot);
+            $normalizedRoot = str_replace(DIRECTORY_SEPARATOR, '/', $resolvedRoot);
+
+            $this->assertEqualsCanonicalizing([
+                $normalizedRoot . '/config/services.php',
+                $normalizedRoot . '/config/packages/framework.php',
+                $normalizedRoot . '/bin/console',
+            ], $configuration->getAdditionalFilesFor('my/project'));
+        } finally {
+            unlink($projectRoot . '/config/services.php');
+            unlink($projectRoot . '/config/packages/framework.php');
+            unlink($projectRoot . '/bin/console');
+            rmdir($projectRoot . '/config/packages');
+            rmdir($projectRoot . '/config');
+            rmdir($projectRoot . '/bin');
+            rmdir($projectRoot);
+        }
+    }
+
     public function testGetName(): void
     {
         $configurationSet = new SymfonyConfigurationSet('my/project');
