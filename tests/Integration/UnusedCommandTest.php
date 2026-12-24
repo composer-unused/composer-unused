@@ -326,6 +326,29 @@ TEXT,
     /**
      * @test
      */
+    public function itShouldKeepProgressAndWarningsOutOfTheReport(): void
+    {
+        putenv('COLUMNS=100'); // Avoid line breaks when checking warning message below
+        $commandTester = new CommandTester(self::$container->get(UnusedCommand::class));
+        $commandTester->execute(
+            [
+                'composer-json' => __DIR__ . '/../assets/TestProjects/EmptyPSR4Namespace/composer.json',
+                '--output-format' => 'json',
+            ],
+            ['capture_stderr_separately' => true]
+        );
+
+        self::assertJson($commandTester->getDisplay());
+        self::assertStringContainsString(
+            '[WARNING] composer.json[autoload][psr-4] contains an empty namespace.',
+            $commandTester->getErrorOutput()
+        );
+        self::assertStringContainsString('100%', $commandTester->getErrorOutput());
+    }
+
+    /**
+     * @test
+     */
     public function itShouldHaveZeroExitCodeWithIgnoreExitCodeOptionOnError(): void
     {
         $commandTester = new CommandTester(self::$container->get(UnusedCommand::class));

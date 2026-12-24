@@ -145,6 +145,8 @@ final class UnusedCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        // Progress and warnings go to stderr to keep the report on stdout parsable
+        $errorIo = $io->getErrorStyle();
         $outputFormatter = $this->formatterFactory->create($input->getOption('output-format'));
         $composerJsonPath = $input->getArgument('composer-json');
         $ignoreExitCode = (bool)$input->getOption('ignore-exit-code');
@@ -225,7 +227,7 @@ final class UnusedCommand extends Command
                 $localRepository,
                 $configuration,
                 new DefaultProgressBarDecorator(
-                    $io,
+                    $errorIo,
                     count($rootPackage->getRequires()),
                     $input->getOption('no-progress')
                 )
@@ -233,13 +235,13 @@ final class UnusedCommand extends Command
         );
 
         if (isset($composerConfig->getExtra()['unused'])) {
-            $io->warning(
+            $errorIo->warning(
                 'composer.json[extra][unused] is deprecated and will be removed. ' .
                 'Consider migrating to composer-unused.php configuration.'
             );
         }
         if (array_key_exists('', $rootPackage->getAutoload()['psr-4'] ?? [])) {
-            $io->warning([
+            $errorIo->warning([
                 'composer.json[autoload][psr-4] contains an empty namespace.',
                 'It\'s usually a bad idea for performance, see output of "composer validate" command.'
             ]);
