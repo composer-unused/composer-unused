@@ -96,6 +96,16 @@ final class Config
         return $this->baseDir;
     }
 
+    public function getVendorDir(): string
+    {
+        $vendorDir = $this->get('vendor-dir');
+        if (preg_match('~^(?:[a-zA-Z]:)?[/\\\\]~', $vendorDir)) {
+            return $vendorDir;
+        }
+
+        return $this->getBaseDir() . DIRECTORY_SEPARATOR . $vendorDir;
+    }
+
     public function getFileName(): string
     {
         return $this->fileName;

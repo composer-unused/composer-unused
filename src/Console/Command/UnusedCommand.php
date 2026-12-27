@@ -220,7 +220,7 @@ final class UnusedCommand extends Command
 
         $requiredDependencyCollection = $this->collectRequiredDependenciesCommandHandler->collect(
             new LoadRequiredDependenciesCommand(
-                $configuration->getDependenciesDir() ?? $baseDir . DIRECTORY_SEPARATOR . $composerConfig->get('vendor-dir'),
+                $configuration->getDependenciesDir() ?? $composerConfig->getVendorDir(),
                 $rootPackage->getRequires(),
                 $localRepository,
                 $configuration,

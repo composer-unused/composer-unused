@@ -10,11 +10,7 @@ class LocalPackageInstalledPath
 
     public function __construct(Config $composerConfig)
     {
-        $this->installedDir = $composerConfig->getBaseDir()
-                        . DIRECTORY_SEPARATOR
-                        . $composerConfig->get('vendor-dir')
-                        . DIRECTORY_SEPARATOR
-                        . 'composer';
+        $this->installedDir = $composerConfig->getVendorDir() . DIRECTORY_SEPARATOR . 'composer';
     }
 
     public function getInstalledJsonPath(): string
